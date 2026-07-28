@@ -1,26 +1,144 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ------------------------------------------------------------------ *
+ * The Living Garden — global theme
+ * Season palettes live on :root + [data-theme="…"] so they can swap at
+ * runtime. Tailwind tokens reference them via @theme inline, so utilities
+ * like bg-canvas / text-ink / text-accent reflect the active season.
+ * ------------------------------------------------------------------ */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+  --font-hand: var(--font-caveat);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Default = Summer (also the current season in June). */
+:root,
+[data-theme="summer"] {
+  --canvas: #0e1a12;
+  --surface: #16271c;
+  --ink: #f3f1e8;
+  --ink-muted: #9db0a2;
+  --accent: #8fe388;
+  --accent-soft: #b3e77d;
+}
+
+[data-theme="spring"] {
+  --canvas: #170d18;
+  --surface: #251628;
+  --ink: #f7eff5;
+  --ink-muted: #b79db4;
+  --accent: #ff8fc7;
+  --accent-soft: #fdaef0;
+}
+
+[data-theme="autumn"] {
+  --canvas: #1a120c;
+  --surface: #2a1e13;
+  --ink: #f4ebdd;
+  --ink-muted: #b7a38c;
+  --accent: #ff9b45;
+  --accent-soft: #ffc266;
+}
+
+[data-theme="winter"] {
+  --canvas: #0c1220;
+  --surface: #151e30;
+  --ink: #edf3fa;
+  --ink-muted: #93a4bd;
+  --accent: #9bc9ff;
+  --accent-soft: #cdf0ff;
+}
+
+[data-theme="monsoon"] {
+  --canvas: #0a1413;
+  --surface: #13201f;
+  --ink: #e8f0ef;
+  --ink-muted: #8aa1a0;
+  --accent: #5fd3d6;
+  --accent-soft: #9be7e8;
+}
+
+html {
+  background: var(--canvas);
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Smooth baseline season transition; the shader dissolve layers on top later. */
+  transition: background-color 0.8s ease, color 0.8s ease;
+  overflow-x: hidden;
+}
+
+/* Film grain + vignette overlay (DESIGN_SPEC §2). pointer-events:none so it
+   never blocks interaction. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 30%, transparent 55%, rgb(0 0 0 / 0.55) 100%);
+}
+
+/* Themed scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  border: 2px solid var(--canvas);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--ink);
+}
+
+/* Respect reduced motion globally (DESIGN_SPEC §4 Accessibility). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  /* Soft accent glow used on the hero + special interactions. */
+  .accent-glow {
+    box-shadow: 0 0 80px -20px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
 }

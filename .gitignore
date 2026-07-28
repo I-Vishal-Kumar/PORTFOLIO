@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Bruno Simon's folio-2025 (reference study clone — not ours)
+/reference/
+
+# playwright-mcp scratch
+/.playwright-mcp/
